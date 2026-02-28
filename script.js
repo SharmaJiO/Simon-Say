@@ -1,77 +1,137 @@
-let gameSeq =[];
+let gameSeq = [];
 let userSeq = [];
 let started = false;
-let level =0;
+let level = 0;
+let allowClick = false;
 
-let btn = ["red","yel" , "green" , "purple"]
+const colors = ["red", "yellow", "green", "purple"];
 
-let h2 = document.querySelector("h2")
+const scoreDisplay = document.getElementById("score");
+const highScoreDisplay = document.getElementById("highScore");
+const subtitle = document.querySelector(".subtitle");
+const restartBtn = document.getElementById("restart");
+const allBtns = document.querySelectorAll(".btn");
+const exitBtn = document.getElementById("exit");
 
-document.addEventListener("keypress",function(){
-    if(started === false){
- started = true;
- levelup();
+let highScore = localStorage.getItem("highScore") || 0;
+highScoreDisplay.textContent = highScore;
+
+
+// Start on key press
+document.addEventListener("keydown", () => {
+    if (!started) startGame();
+});
+
+restartBtn.addEventListener("click", () => {
+    resetGame();
+    startGame();
+});
+
+
+exitBtn.addEventListener("click", () => {
+    resetGame();
+    subtitle.textContent = "Game exited. Press any key to start.";
+});
+
+function startGame() {
+    started = true;
+    restartBtn.classList.remove("hidden");   // ✅ show restart
+    exitBtn.classList.remove("hidden");
+
+    subtitle.textContent = "";
+    nextLevel();
+}
+
+
+function nextLevel() {
+    userSeq = [];
+    level++;
+    scoreDisplay.textContent = level;
+
+    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+    gameSeq.push(randomColor);
+
+    playSequence();
+}
+
+
+function playSequence() {
+    allowClick = false;
+
+    let i = 0;
+    const interval = setInterval(() => {
+        flashButton(gameSeq[i]);
+        i++;
+
+        if (i >= gameSeq.length) {
+            clearInterval(interval);
+            allowClick = true;
+        }
+    }, 600);
+}
+
+
+function flashButton(color) {
+    const btn = document.getElementById(color);
+    btn.classList.add("flash");
+    setTimeout(() => btn.classList.remove("flash"), 300);
+}
+
+
+allBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+        if (!allowClick) return;
+
+        const userColor = btn.id;
+        userSeq.push(userColor);
+
+        btn.classList.add("userflash");
+        setTimeout(() => btn.classList.remove("userflash"), 200);
+
+        checkAnswer(userSeq.length - 1);
+    });
+});
+
+
+function checkAnswer(index) {
+    if (userSeq[index] === gameSeq[index]) {
+        if (userSeq.length === gameSeq.length) {
+            setTimeout(nextLevel, 1000);
+        }
+    } else {
+        gameOver();
     }
-})
-
-function btnflash(btn){
- btn.classList.add("flash");
- setTimeout(function(){
-    btn.classList.remove("flash")
- },250)
-}
-
-function userflash(btn){
-    btn.classList.add("userflash");
-    setTimeout(function(){
-       btn.classList.remove("userflash")
-    },250)
-   }
-
-function levelup(){
-    userSeq=[];
-level++;
-h2.innerText= `level ${level}`;
-let randIndex = Math.floor(Math.random()*4);
-let randColor = btn[randIndex];
-let randbtn = document.querySelector(`.${randColor}`)
-gameSeq.push(randColor);
-console.log(gameSeq)
-btnflash(randbtn);
-}
-
-function checkAns(idx){
-if(userSeq[idx]===gameSeq[idx]){
-if(userSeq.length === gameSeq.length){
-    setTimeout(levelup,1000);
-}
-}else{
-    h2.innerHTML= `Game over ! Your Score Was <b>${level}</b> <br> Press any key start`;
-    document.querySelector("body").style.backgroundColor="red";
-    setTimeout(function(){
-        document.querySelector("body").style.backgroundColor="white";
-    },150)
-    reset();
-}
-}
-
-let Allbtns = document.query+SelectorAll(".btn")
-for(btns of Allbtns){
-    btns.addEventListener("click",btnPress);
 }
 
 
-function btnPress(){
-    let btn = this;
-    userflash(btn);
-    userColor = btn.getAttribute("id");
-    userSeq.push(userColor);
-    checkAns(userSeq.length-1);
+function gameOver() {
+    subtitle.innerHTML = `Game Over! Press any key to restart`;
+    document.body.classList.add("game-over");
+
+    setTimeout(() => {
+        document.body.classList.remove("game-over");
+    }, 300);
+
+    // Update High Score
+    if (level > highScore) {
+        highScore = level;
+        localStorage.setItem("highScore", highScore);
+        highScoreDisplay.textContent = highScore;
+    }
+
+    resetGame();
 }
 
- function reset(){
-started = false ; 
-gameSeq = [];
-userSeq = [];
-level = 0;
+
+function resetGame() {
+    started = false;
+    allowClick = false;
+    level = 0;
+    gameSeq = [];
+    userSeq = [];
+    scoreDisplay.textContent = 0;
+
+    restartBtn.classList.add("hidden");  
+    exitBtn.classList.add("hidden");  // ✅ hide restart
 }
+

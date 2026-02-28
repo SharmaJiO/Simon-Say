@@ -1,29 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simon Says Game</title>
+    <link rel="stylesheet" href="style.css" />
 </head>
-
 <body>
-    <h1>Simon Say game </h1>
-    <h2>Press any key to start</h2>
-    <div class="btn-container">
-        <div class="line1">
-            <div class="btn red " type="button" id="red"></div>
-            <div class="btn yel" type="button" id="yel"></div>
-        </div>
-        <div class="line2">
-            <div class="btn green" type="button" id="green"></div>
-            <div class="btn purple " type="button" id="purple"></div>
-        </div>
-    </div>
 
+    <main class="game-container">
+        <h1 class="title">Simon Says</h1>
+        <p class="subtitle">Press any key to start</p>
+
+        <div class="score-board">
+            <p>Score: <span id="score">0</span></p>
+            <p>High Score: <span id="highScore">0</span></p>
+        </div>
+
+        <div class="board">
+            <button class="btn red" id="red"></button>
+            <button class="btn yellow" id="yellow"></button>
+            <button class="btn green" id="green"></button>
+            <button class="btn purple" id="purple"></button>
+        </div>
+
+        <div class="btns">
+            <button id="restart" class="restart-btn hidden">Restart Game</button>
+            <button id="exit" class="exit-btn hidden">Exit Game</button>
+        </div>
+    </main>
 
     <script src="script.js"></script>
 </body>
-
 </html>
